@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Putting Practice Hub – Chiputt</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --color-bg: #ffffff;
+    --color-heading: #06051e;
+    --color-text: #06051e;
+    --color-text-light: rgba(6, 5, 30, 0.50);
+    --color-text-lighter: rgba(6, 5, 30, 0.35);
+    --color-border: rgba(6, 5, 30, 0.15);
+    --color-border-strong: #06051e;
+    --color-bg-muted: rgba(6, 5, 30, 0.03);
+    --color-bg-subtle: rgba(6, 5, 30, 0.05);
+    --color-primary: #4f6a46;
+    --color-primary-hover: rgba(79, 106, 70, 0.85);
+    --color-primary-text: #ffffff;
+    --color-accent: #ffba00;
+    --color-error: #D02E2E;
+    --color-success: #56AD6A;
+    --font-body: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-heading: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --radius: 30px;
+    --radius-card: 8px;
+    --border-width: 1px;
+    --letter-spacing-button: 0.125em;
+    --letter-spacing-sub: 0.025em;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--color-bg);
+    color: var(--color-text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container { max-width: 600px; margin: 0 auto; padding: 48px 20px 80px; }
+
+  /* Page Header */
+  .page-header { text-align: center; margin-bottom: 40px; }
+  .page-header__eyebrow {
+    font-size: 11px; font-weight: 400; letter-spacing: var(--letter-spacing-sub);
+    text-transform: uppercase; color: var(--color-text-light); margin-bottom: 12px;
+  }
+  .page-header__title {
+    font-family: var(--font-heading); font-size: 28px; font-weight: 400;
+    color: var(--color-heading); line-height: 1.2;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--color-bg); border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card); padding: 36px 32px; display: none;
+  }
+  .card.active { display: block; }
+  .card__eyebrow {
+    font-size: 11px; font-weight: 400; letter-spacing: var(--letter-spacing-sub);
+    text-transform: uppercase; color: var(--color-text-light); margin-bottom: 16px;
+  }
+  .card h2 {
+    font-family: var(--font-heading); font-size: 22px; font-weight: 400;
+    line-height: 1.3; margin-bottom: 8px; color: var(--color-heading);
+  }
+  .card .subtitle {
+    font-size: 14px; color: var(--color-text-light); line-height: 1.6; margin-bottom: 28px;
+  }
+
+  /* Mode Toggle */
+  .mode-toggle {
+    display: inline-flex; border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius); padding: 3px; margin-bottom: 24px; gap: 2px;
+  }
+  .mode-btn {
+    padding: 10px 24px; border-radius: var(--radius); border: none; background: transparent;
+    font-family: var(--font-heading); font-size: 12px; font-weight: 400; cursor: pointer;
+    color: var(--color-text-light); transition: all 0.2s; letter-spacing: var(--letter-spacing-button);
+    text-transform: uppercase;
+  }
+  .mode-btn.active { background: var(--color-heading); color: var(--color-primary-text); }
+
+  /* Pills */
+  .pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .pill {
+    padding: 12px 24px; border-radius: var(--radius); border: var(--border-width) solid var(--color-border);
+    background: var(--color-bg); font-family: var(--font-heading); font-size: 13px; font-weight: 400;
+    cursor: pointer; color: var(--color-text); transition: all 0.2s;
+    letter-spacing: var(--letter-spacing-button); text-transform: uppercase; user-select: none;
+  }
+  .pill:hover { border-color: var(--color-border-strong); }
+  .pill.active { background: var(--color-heading); border-color: var(--color-heading); color: var(--color-primary-text); }
+
+  /* Drill Cards (menu) */
+  .drill-menu { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+  .drill-card {
+    display: flex; align-items: center; gap: 16px; padding: 20px;
+    border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card);
+    cursor: pointer; transition: all 0.2s; user-select: none;
+  }
+  .drill-card:hover { border-color: var(--color-border-strong); }
+  .drill-card.active { border-color: var(--color-primary); background: rgba(79,106,70,0.04); }
+  .drill-icon { font-size: 28px; flex-shrink: 0; width: 44px; text-align: center; }
+  .drill-info { flex: 1; }
+  .drill-name { font-size: 15px; font-weight: 400; color: var(--color-heading); margin-bottom: 3px; }
+  .drill-desc { font-size: 12px; color: var(--color-text-light); line-height: 1.4; }
+  .drill-tag {
+    font-size: 10px; letter-spacing: var(--letter-spacing-sub); text-transform: uppercase;
+    color: var(--color-text-lighter); padding: 3px 10px; border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius); white-space: nowrap;
+  }
+
+  /* Toggle Switch */
+  .toggle-row {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--color-bg-muted); border-radius: var(--radius-card);
+    padding: 18px 20px; margin-bottom: 28px; cursor: pointer; user-select: none;
+    border: var(--border-width) solid var(--color-border);
+  }
+  .toggle-row-info { flex: 1; }
+  .toggle-row-label { font-size: 14px; font-weight: 400; color: var(--color-text); margin-bottom: 2px; }
+  .toggle-row-sub { font-size: 12px; color: var(--color-text-light); }
+  .switch {
+    width: 44px; height: 24px; background: var(--color-border); border-radius: 12px;
+    position: relative; flex-shrink: 0; transition: background 0.2s; margin-left: 16px;
+  }
+  .switch.on { background: var(--color-primary); }
+  .switch::after {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px;
+    border-radius: 50%; background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.15); transition: left 0.2s;
+  }
+  .switch.on::after { left: 22px; }
+
+  /* Range Preview */
+  .range-preview {
+    background: var(--color-bg-muted); border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card); padding: 14px 18px; margin-bottom: 28px;
+    display: none; align-items: center; gap: 12px;
+  }
+  .range-preview.show { display: flex; }
+  .range-icon { font-size: 18px; }
+  .range-text { font-size: 13px; color: var(--color-text-light); }
+  .range-text strong { color: var(--color-text); font-weight: 600; }
+
+  /* Info Box */
+  .info-box {
+    background: rgba(79,106,70,0.05); border: var(--border-width) solid rgba(79,106,70,0.2);
+    border-radius: var(--radius-card); padding: 16px 18px; margin-bottom: 24px;
+    font-size: 13px; color: var(--color-text); line-height: 1.6;
+  }
+  .info-box strong { font-weight: 600; }
+
+  /* Buttons */
+  .btn {
+    width: 100%; padding: 16px; border-radius: var(--radius); font-family: var(--font-heading);
+    font-size: 13px; font-weight: 400; cursor: pointer; transition: all 0.2s;
+    border: var(--border-width) solid transparent; letter-spacing: var(--letter-spacing-button);
+    text-transform: uppercase;
+  }
+  .btn-primary { background: var(--color-primary); color: var(--color-primary-text); border-color: var(--color-primary); }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-secondary { background: transparent; color: var(--color-text-light); border-color: var(--color-border); margin-top: 10px; }
+  .btn-secondary:hover { border-color: var(--color-border-strong); color: var(--color-text); }
+  .btn-danger { background: transparent; color: var(--color-error); border-color: rgba(208,46,46,0.3); margin-top: 10px; }
+  .btn-danger:hover { border-color: var(--color-error); }
+
+  /* Progress Bar */
+  .session-progress { display: flex; gap: 4px; margin-bottom: 24px; }
+  .prog-seg { height: 3px; flex: 1; border-radius: 2px; background: var(--color-border); transition: background 0.3s; }
+  .prog-seg.done { background: var(--color-primary); }
+  .prog-seg.current { background: var(--color-text-light); }
+  .prog-seg.fail { background: var(--color-error); }
+
+  /* Session Meta */
+  .session-meta { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .session-round {
+    font-size: 11px; font-weight: 400; letter-spacing: var(--letter-spacing-sub);
+    text-transform: uppercase; color: var(--color-text-light);
+  }
+  .session-chips { display: flex; gap: 8px; }
+  .chip {
+    font-size: 11px; font-weight: 400; padding: 5px 14px; border-radius: var(--radius);
+    border: var(--border-width) solid var(--color-border); color: var(--color-text-light);
+    letter-spacing: var(--letter-spacing-sub); text-transform: uppercase;
+  }
+  .chip-success { border-color: rgba(86,173,106,0.4); color: var(--color-success); }
+  .chip-error { border-color: rgba(208,46,46,0.3); color: var(--color-error); }
+
+  /* Timer Row */
+  .timer-row {
+    display: flex; align-items: center; justify-content: space-between; padding: 14px 18px;
+    background: var(--color-bg-muted); border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card); margin-bottom: 18px;
+  }
+  .timer-label { font-size: 13px; color: var(--color-text-light); }
+  .timer-value {
+    font-size: 22px; font-weight: 400; font-variant-numeric: tabular-nums;
+    color: var(--color-heading); font-family: var(--font-heading);
+  }
+  .timer-value.urgent { color: var(--color-error); }
+
+  /* Putt Cards */
+  .putt-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .putt-card {
+    display: flex; align-items: center; gap: 16px; background: var(--color-bg);
+    border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card);
+    padding: 18px 20px; cursor: pointer; transition: all 0.2s; user-select: none;
+  }
+  .putt-card:hover { border-color: var(--color-border-strong); }
+  .putt-card.done { opacity: 0.4; background: var(--color-bg-muted); border-color: var(--color-border); }
+  .putt-check {
+    width: 24px; height: 24px; border-radius: 50%; border: var(--border-width) solid var(--color-border);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+  }
+  .putt-card.done .putt-check { background: var(--color-primary); border-color: var(--color-primary); }
+  .tick { font-size: 12px; color: white; opacity: 0; transition: opacity 0.15s; font-weight: 600; }
+  .putt-card.done .tick { opacity: 1; }
+  .putt-info { flex: 1; }
+  .putt-type { font-size: 14px; font-weight: 400; color: var(--color-text); margin-bottom: 3px; }
+  .putt-tip { font-size: 12px; color: var(--color-text-light); line-height: 1.4; }
+  .putt-distance { text-align: right; flex-shrink: 0; }
+  .putt-ft {
+    font-family: var(--font-heading); font-size: 36px; font-weight: 400;
+    color: var(--color-heading); line-height: 1;
+  }
+  .putt-ft-label {
+    font-size: 10px; color: var(--color-text-light); letter-spacing: var(--letter-spacing-sub);
+    text-transform: uppercase; margin-top: 2px;
+  }
+
+  /* Big Score Display */
+  .score-display {
+    text-align: center; padding: 24px 0; margin-bottom: 24px;
+  }
+  .score-big {
+    font-family: var(--font-heading); font-size: 64px; font-weight: 400;
+    color: var(--color-heading); line-height: 1;
+  }
+  .score-label {
+    font-size: 11px; letter-spacing: var(--letter-spacing-sub); text-transform: uppercase;
+    color: var(--color-text-light); margin-top: 8px;
+  }
+  .score-sub { font-size: 14px; color: var(--color-text-light); margin-top: 4px; }
+
+  /* Ladder Visual */
+  .ladder-visual {
+    display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px;
+  }
+  .ladder-rung {
+    display: flex; align-items: center; gap: 12px; padding: 14px 18px;
+    border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card);
+    transition: all 0.3s;
+  }
+  .ladder-rung.current { border-color: var(--color-primary); background: rgba(79,106,70,0.04); }
+  .ladder-rung.made { border-color: var(--color-success); background: rgba(86,173,106,0.06); opacity: 0.6; }
+  .ladder-rung.missed { border-color: var(--color-error); background: rgba(208,46,46,0.04); }
+  .ladder-rung-num {
+    width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0;
+    border: var(--border-width) solid var(--color-border); color: var(--color-text-light);
+  }
+  .ladder-rung.current .ladder-rung-num { border-color: var(--color-primary); color: var(--color-primary); }
+  .ladder-rung.made .ladder-rung-num { border-color: var(--color-success); color: var(--color-success); background: rgba(86,173,106,0.1); }
+  .ladder-rung-info { flex: 1; }
+  .ladder-rung-dist { font-size: 15px; color: var(--color-text); }
+  .ladder-rung-status { font-size: 12px; color: var(--color-text-light); }
+  .ladder-rung.current .ladder-rung-dist { font-weight: 600; }
+
+  /* Action Buttons Row */
+  .action-row { display: flex; gap: 10px; margin-bottom: 10px; }
+  .action-row .btn { flex: 1; }
+  .btn-success { background: var(--color-primary); color: var(--color-primary-text); border-color: var(--color-primary); }
+  .btn-miss { background: transparent; color: var(--color-error); border-color: rgba(208,46,46,0.3); }
+  .btn-miss:hover { border-color: var(--color-error); }
+
+  /* Summary */
+  .summary-hero { text-align: center; padding: 8px 0 36px; }
+  .summary-emoji { font-size: 48px; margin-bottom: 16px; }
+  .summary-title { font-family: var(--font-heading); font-size: 26px; font-weight: 400; margin-bottom: 8px; color: var(--color-heading); }
+  .summary-sub { font-size: 14px; color: var(--color-text-light); }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 28px; }
+  .stat-box {
+    background: var(--color-bg-muted); border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-card); padding: 20px 12px; text-align: center;
+  }
+  .stat-num { font-family: var(--font-heading); font-size: 32px; font-weight: 400; color: var(--color-heading); line-height: 1; }
+  .stat-lbl { font-size: 10px; font-weight: 400; letter-spacing: var(--letter-spacing-sub); text-transform: uppercase; color: var(--color-text-light); margin-top: 8px; }
+  .dist-summary { border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card); padding: 24px; margin-bottom: 28px; }
+  .dist-summary-title { font-size: 11px; font-weight: 400; letter-spacing: var(--letter-spacing-sub); text-transform: uppercase; color: var(--color-text-light); margin-bottom: 16px; }
+  .dist-bar-list { display: flex; flex-direction: column; gap: 10px; }
+  .dist-bar-row { display: flex; align-items: center; gap: 12px; }
+  .dist-bar-lbl { font-size: 13px; font-weight: 400; width: 36px; color: var(--color-text); }
+  .dist-bar-track { flex: 1; height: 6px; background: var(--color-bg-subtle); border-radius: 3px; overflow: hidden; }
+  .dist-bar-fill { height: 100%; background: var(--color-primary); border-radius: 3px; transition: width 0.5s ease; }
+  .dist-bar-count { font-size: 12px; color: var(--color-text-light); width: 20px; text-align: right; }
+
+  @media (max-width: 480px) {
+    .container { padding: 32px 16px 60px; }
+    .card { padding: 28px 20px; }
+    .card h2 { font-size: 20px; }
+    .putt-ft { font-size: 30px; }
+    .page-header__title { font-size: 24px; }
+    .score-big { font-size: 52px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="page-header">
+    <div class="page-header__eyebrow">Free Tool</div>
+    <h1 class="page-header__title">Putting Practice Hub</h1>
+  </div>
+
+  <!-- ═══ HOME: Choose Mode ═══ -->
+  <div class="card active" id="home">
+    <h2>What would you like to practice?</h2>
+    <p class="subtitle">Choose a structured drill or let us randomize your session.</p>
+    <div class="drill-menu">
+      <div class="drill-card" onclick="goMode('random')">
+        <div class="drill-icon">🎲</div>
+        <div class="drill-info">
+          <div class="drill-name">Randomized Practice</div>
+          <div class="drill-desc">Random distances, set by time or number of putts</div>
+        </div>
+        <div class="drill-tag">Flexible</div>
+      </div>
+      <div class="drill-card" onclick="goMode('drills')">
+        <div class="drill-icon">📋</div>
+        <div class="drill-info">
+          <div class="drill-name">Preset Drills</div>
+          <div class="drill-desc">Classic putting drills with guided sessions</div>
+        </div>
+        <div class="drill-tag">Structured</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ DRILL MENU ═══ -->
+  <div class="card" id="drillMenu">
+    <div class="card__eyebrow">Choose a Drill</div>
+    <h2>Pick your putting drill</h2>
+    <p class="subtitle">Each drill targets a different skill. All work on your Chiputt mat.</p>
+    <div class="drill-menu">
+      <div class="drill-card" onclick="selectDrill('ladder')">
+        <div class="drill-icon">🪜</div>
+        <div class="drill-info">
+          <div class="drill-name">Ladder Drill</div>
+          <div class="drill-desc">Progressive distances. Miss = restart from the beginning.</div>
+        </div>
+        <div class="drill-tag">Speed</div>
+      </div>
+      <div class="drill-card" onclick="selectDrill('speedzone')">
+        <div class="drill-icon">🎯</div>
+        <div class="drill-info">
+          <div class="drill-name">Speed Zone</div>
+          <div class="drill-desc">Get past the hole but stop before the backstop. 10 per distance.</div>
+        </div>
+        <div class="drill-tag">Control</div>
+      </div>
+      <div class="drill-card" onclick="selectDrill('gate')">
+        <div class="drill-icon">⛳</div>
+        <div class="drill-info">
+          <div class="drill-name">Gate Drill</div>
+          <div class="drill-desc">Roll through a tee gate cleanly. Sets of 10 at each distance.</div>
+        </div>
+        <div class="drill-tag">Accuracy</div>
+      </div>
+      <div class="drill-card" onclick="selectDrill('streak')">
+        <div class="drill-icon">🔥</div>
+        <div class="drill-info">
+          <div class="drill-name">Streak Challenge</div>
+          <div class="drill-desc">Pick a distance and a target. Track how many attempts it takes.</div>
+        </div>
+        <div class="drill-tag">Confidence</div>
+      </div>
+      <div class="drill-card" onclick="selectDrill('target21')">
+        <div class="drill-icon">🏆</div>
+        <div class="drill-info">
+          <div class="drill-name">Target 21</div>
+          <div class="drill-desc">Score points for makes. First to 21 wins.</div>
+        </div>
+        <div class="drill-tag">Game</div>
+      </div>
+    </div>
+    <button class="btn btn-secondary" onclick="showCard('home')">Back</button>
+  </div>
+
+  <!-- ═══ RANDOM: Step 1 ═══ -->
+  <div class="card" id="r1">
+    <div class="card__eyebrow">Randomized · Step 1 of 2</div>
+    <h2>How do you want to practice today?</h2>
+    <p class="subtitle">Set your session by time or by number of putts.</p>
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="modeTime" onclick="switchMode('time')">By Time</button>
+      <button class="mode-btn" id="modePutts" onclick="switchMode('putts')">By Putts</button>
+    </div>
+    <div id="timeOpts">
+      <div class="pill-group">
+        <button class="pill" onclick="pick('amount',5,this)">5 min</button>
+        <button class="pill" onclick="pick('amount',10,this)">10 min</button>
+        <button class="pill" onclick="pick('amount',15,this)">15 min</button>
+        <button class="pill" onclick="pick('amount',20,this)">20 min</button>
+        <button class="pill" onclick="pick('amount',30,this)">30 min</button>
+      </div>
+    </div>
+    <div id="puttsOpts" style="display:none">
+      <div class="pill-group">
+        <button class="pill" onclick="pick('amount',10,this)">10</button>
+        <button class="pill" onclick="pick('amount',20,this)">20</button>
+        <button class="pill" onclick="pick('amount',30,this)">30</button>
+        <button class="pill" onclick="pick('amount',50,this)">50</button>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="r1btn" disabled onclick="showCard('r2')">Continue</button>
+    <button class="btn btn-secondary" onclick="showCard('home')">Back</button>
+  </div>
+
+  <!-- ═══ MAT SELECT (shared) ═══ -->
+  <div class="card" id="r2">
+    <div class="card__eyebrow" id="r2eyebrow">Step 2 of 2</div>
+    <h2>What's your mat setup?</h2>
+    <p class="subtitle">We'll adjust distances to fit your mat.</p>
+    <div class="pill-group">
+      <button class="pill" onclick="pick('mat',8,this)">8 ft</button>
+      <button class="pill" onclick="pick('mat',11,this)">11 ft</button>
+      <button class="pill" onclick="pick('mat',14,this)">14 ft</button>
+    </div>
+    <div class="toggle-row" id="extToggleRow" onclick="toggleExt()" style="display:none">
+      <div class="toggle-row-info">
+        <div class="toggle-row-label">Step-on mat connected?</div>
+        <div class="toggle-row-sub">Adds extra putting distance to your range</div>
+      </div>
+      <div class="switch" id="extSwitch"></div>
+    </div>
+    <div class="range-preview" id="rangePreview">
+      <span class="range-icon">📏</span>
+      <span class="range-text">Putting distances: <strong id="rangeText">—</strong></span>
+    </div>
+    <button class="btn btn-primary" id="r2btn" disabled onclick="launchSession()">Start Practice</button>
+    <button class="btn btn-secondary" id="r2back" onclick="goBackFromMat()">Back</button>
+  </div>
+
+  <!-- ═══ RANDOM: Session ═══ -->
+  <div class="card" id="rSession">
+    <div class="session-meta">
+      <div class="session-round" id="roundLabel">Round 1 of 7</div>
+      <div class="session-chips"><div class="chip" id="puttsLeftChip">21 left</div></div>
+    </div>
+    <div class="timer-row" id="timerRow" style="display:none">
+      <span class="timer-label">Time remaining</span>
+      <span class="timer-value" id="timerVal">10:00</span>
+    </div>
+    <div class="session-progress" id="progressBar"></div>
+    <div class="putt-list" id="puttList"></div>
+    <button class="btn btn-primary" id="nextBtn" onclick="nextRound()">Next 3 Putts</button>
+    <button class="btn btn-secondary" onclick="finishRandom()">End Session</button>
+  </div>
+
+  <!-- ═══ LADDER: Session ═══ -->
+  <div class="card" id="ladderSession">
+    <div class="session-meta">
+      <div class="session-round" id="ladderAttemptLabel">Attempt 1</div>
+      <div class="session-chips">
+        <div class="chip chip-success" id="ladderMadeChip">0 made</div>
+        <div class="chip chip-error" id="ladderRestartChip">0 restarts</div>
+      </div>
+    </div>
+    <div class="ladder-visual" id="ladderVisual"></div>
+    <div class="action-row">
+      <button class="btn btn-success" onclick="ladderResult('made')">Made It ✓</button>
+      <button class="btn btn-miss" onclick="ladderResult('miss')">Missed ✗</button>
+    </div>
+    <button class="btn btn-secondary" onclick="finishDrill()">End Drill</button>
+  </div>
+
+  <!-- ═══ SPEED ZONE: Session ═══ -->
+  <div class="card" id="szSession">
+    <div class="session-meta">
+      <div class="session-round" id="szDistLabel">Distance: 3 ft</div>
+      <div class="session-chips">
+        <div class="chip" id="szPuttChip">Putt 1 of 10</div>
+      </div>
+    </div>
+    <div class="score-display">
+      <div class="score-big" id="szScore">0</div>
+      <div class="score-label">In the zone</div>
+      <div class="score-sub" id="szScoreSub">out of 0 putts</div>
+    </div>
+    <div class="session-progress" id="szProgress"></div>
+    <div class="action-row">
+      <button class="btn btn-success" onclick="szResult('zone')">In Zone ✓</button>
+      <button class="btn btn-miss" onclick="szResult('short')">Short</button>
+      <button class="btn btn-miss" onclick="szResult('long')">Past Backstop</button>
+    </div>
+    <button class="btn btn-secondary" onclick="finishDrill()">End Drill</button>
+  </div>
+
+  <!-- ═══ GATE: Session ═══ -->
+  <div class="card" id="gateSession">
+    <div class="session-meta">
+      <div class="session-round" id="gateDistLabel">Distance: 3 ft</div>
+      <div class="session-chips">
+        <div class="chip" id="gatePuttChip">Putt 1 of 10</div>
+      </div>
+    </div>
+    <div class="score-display">
+      <div class="score-big" id="gateScore">0</div>
+      <div class="score-label">Through the gate</div>
+      <div class="score-sub" id="gateScoreSub">out of 0 putts</div>
+    </div>
+    <div class="session-progress" id="gateProgress"></div>
+    <div class="action-row">
+      <button class="btn btn-success" onclick="gateResult('through')">Through ✓</button>
+      <button class="btn btn-miss" onclick="gateResult('hit')">Hit Tee ✗</button>
+    </div>
+    <button class="btn btn-secondary" onclick="finishDrill()">End Drill</button>
+  </div>
+
+  <!-- ═══ STREAK: Setup ═══ -->
+  <div class="card" id="streakSetup">
+    <div class="card__eyebrow">Streak Challenge</div>
+    <h2>Set your target</h2>
+    <p class="subtitle">Pick how many makes and from what distance.</p>
+    <div style="margin-bottom:20px">
+      <div style="font-size:13px;color:var(--color-text-light);margin-bottom:10px;text-transform:uppercase;letter-spacing:var(--letter-spacing-sub)">Target Makes</div>
+      <div class="pill-group">
+        <button class="pill" onclick="pick('streakTarget',25,this)">25</button>
+        <button class="pill" onclick="pick('streakTarget',50,this)">50</button>
+        <button class="pill" onclick="pick('streakTarget',75,this)">75</button>
+        <button class="pill" onclick="pick('streakTarget',100,this)">100</button>
+      </div>
+    </div>
+    <div style="margin-bottom:20px">
+      <div style="font-size:13px;color:var(--color-text-light);margin-bottom:10px;text-transform:uppercase;letter-spacing:var(--letter-spacing-sub)">Distance</div>
+      <div class="pill-group" id="streakDistPills"></div>
+    </div>
+    <button class="btn btn-primary" id="streakStartBtn" disabled onclick="startStreak()">Start Challenge</button>
+    <button class="btn btn-secondary" onclick="showCard('drillMenu')">Back</button>
+  </div>
+
+  <!-- ═══ STREAK: Session ═══ -->
+  <div class="card" id="streakSession">
+    <div class="session-meta">
+      <div class="session-round" id="streakDistLabel">3 ft putts</div>
+      <div class="session-chips">
+        <div class="chip" id="streakAttemptChip">Attempt 1</div>
+      </div>
+    </div>
+    <div class="score-display">
+      <div class="score-big" id="streakMade">0</div>
+      <div class="score-label" id="streakTargetLabel">of 100 makes</div>
+      <div class="score-sub" id="streakAttemptsSub">0 attempts total</div>
+    </div>
+    <div class="session-progress" id="streakProgress"></div>
+    <div class="action-row">
+      <button class="btn btn-success" onclick="streakResult('made')">Made It ✓</button>
+      <button class="btn btn-miss" onclick="streakResult('miss')">Missed ✗</button>
+    </div>
+    <button class="btn btn-secondary" onclick="finishDrill()">End Challenge</button>
+  </div>
+
+  <!-- ═══ TARGET 21: Session ═══ -->
+  <div class="card" id="t21Session">
+    <div class="session-meta">
+      <div class="session-round" id="t21RoundLabel">Putt 1</div>
+      <div class="session-chips">
+        <div class="chip" id="t21DistChip">5 ft</div>
+      </div>
+    </div>
+    <div class="score-display">
+      <div class="score-big" id="t21Score">0</div>
+      <div class="score-label">Points</div>
+      <div class="score-sub">Target: 21</div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-success" onclick="t21Result('made')">Made It (+1)</button>
+      <button class="btn btn-miss" onclick="t21Result('miss')">Missed (0)</button>
+    </div>
+    <button class="btn btn-secondary" onclick="finishDrill()">End Game</button>
+  </div>
+
+  <!-- ═══ DRILL SUMMARY ═══ -->
+  <div class="card" id="drillSummary">
+    <div class="summary-hero">
+      <div class="summary-emoji" id="dsEmoji">🎯</div>
+      <div class="summary-title" id="dsTitle">Nice work!</div>
+      <div class="summary-sub" id="dsSub">Great session.</div>
+    </div>
+    <div class="stat-grid" id="dsStats"></div>
+    <div class="dist-summary" id="dsDist" style="display:none"></div>
+    <button class="btn btn-primary" onclick="showCard('home')">Back to Hub</button>
+  </div>
+
+  <!-- ═══ RANDOM SUMMARY ═══ -->
+  <div class="card" id="rSummary">
+    <div class="summary-hero">
+      <div class="summary-emoji">🎯</div>
+      <div class="summary-title">Nice work!</div>
+      <div class="summary-sub" id="rSumSub">Great putting session.</div>
+    </div>
+    <div class="stat-grid" id="rSumStats"></div>
+    <div class="dist-summary" id="rSumDist"></div>
+    <button class="btn btn-primary" onclick="showCard('home')">Back to Hub</button>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const S = {
+  currentMode: null, // 'random' | drill name
+  mode: 'time', amount: null, mat: null, ext: false,
+  minFt: 3, maxFt: 7,
+  // Random session
+  totalPutts: 0, totalRounds: 0, roundIdx: 0,
+  timerSec: 0, timerInterval: null, puttLog: [],
+  // Drill state
+  drill: null,
+  drillBackCard: 'drillMenu',
+};
+
+const RANGES = { 8: { base:7, ext:10 }, 11: { base:10, ext:13 }, 14: { base:13, ext:16 } };
+
+const TIPS = [
+  'Smooth pendulum, no hands.','Eyes over the ball.','Square face at impact.',
+  'Watch the ball, not the hole.','Accelerate through impact.','Light grip pressure.',
+  'One steady tempo.','Keep your head still.','Trust your read.',
+  'Feel the putter weight.','Breathe out before you stroke.','Same stroke every time.',
+  'Hit it firm — 1 foot past.',
+];
+let tipIdx = 0;
+function nextTip() { return TIPS[tipIdx++ % TIPS.length]; }
+
+// ═══════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════
+function showCard(id) {
+  document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goMode(mode) {
+  S.currentMode = mode;
+  if (mode === 'random') showCard('r1');
+  else showCard('drillMenu');
+}
+
+function goBackFromMat() {
+  if (S.currentMode === 'random') showCard('r1');
+  else showCard(S.drillBackCard);
+}
+
+// ═══════════════════════════════════════════
+// RANDOM: Step 1
+// ═══════════════════════════════════════════
+function switchMode(m) {
+  S.mode = m; S.amount = null;
+  document.getElementById('r1btn').disabled = true;
+  document.querySelectorAll('#timeOpts .pill, #puttsOpts .pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('timeOpts').style.display = m === 'time' ? 'block' : 'none';
+  document.getElementById('puttsOpts').style.display = m === 'putts' ? 'block' : 'none';
+  document.getElementById('modeTime').classList.toggle('active', m === 'time');
+  document.getElementById('modePutts').classList.toggle('active', m === 'putts');
+}
+
+function pick(key, val, btn) {
+  S[key] = val;
+  btn.closest('.pill-group').querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  if (key === 'amount') document.getElementById('r1btn').disabled = false;
+  if (key === 'mat') {
+    S.ext = false;
+    document.getElementById('extSwitch').classList.remove('on');
+    document.getElementById('extToggleRow').style.display = 'flex';
+    updateRange();
+    document.getElementById('r2btn').disabled = false;
+  }
+  if (key === 'streakTarget' || key === 'streakDist') {
+    document.getElementById('streakStartBtn').disabled = !(S.streakTarget && S.streakDist);
+  }
+}
+
+// ═══════════════════════════════════════════
+// MAT SETUP (shared)
+// ═══════════════════════════════════════════
+function toggleExt() {
+  if (!S.mat) return;
+  S.ext = !S.ext;
+  document.getElementById('extSwitch').classList.toggle('on', S.ext);
+  updateRange();
+}
+
+function updateRange() {
+  if (!S.mat) return;
+  const { base, ext } = RANGES[S.mat];
+  S.maxFt = S.ext ? ext : base;
+  S.minFt = 3;
+  document.getElementById('rangePreview').classList.add('show');
+  document.getElementById('rangeText').textContent = `${S.minFt} ft – ${S.maxFt} ft`;
+}
+
+function resetMatUI() {
+  S.mat = null; S.ext = false;
+  document.getElementById('r2btn').disabled = true;
+  document.querySelectorAll('#r2 .pill').forEach(p => p.classList.remove('active'));
+  document.getElementById('extToggleRow').style.display = 'none';
+  document.getElementById('extSwitch').classList.remove('on');
+  document.getElementById('rangePreview').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════
+// DRILL SELECT → MAT
+// ═══════════════════════════════════════════
+function selectDrill(drill) {
+  S.drill = drill;
+  S.drillBackCard = 'drillMenu';
+  if (drill === 'streak') {
+    // Streak has its own setup card first
+    S.streakTarget = null; S.streakDist = null;
+    document.querySelectorAll('#streakSetup .pill').forEach(p => p.classList.remove('active'));
+    document.getElementById('streakStartBtn').disabled = true;
+    showCard('streakSetup');
+    return;
+  }
+  // All other drills go to mat select
+  S.currentMode = drill;
+  resetMatUI();
+  const labels = {
+    ladder: 'Ladder Drill', speedzone: 'Speed Zone',
+    gate: 'Gate Drill', target21: 'Target 21'
+  };
+  document.getElementById('r2eyebrow').textContent = labels[drill] || 'Setup';
+  showCard('r2');
+}
+
+function launchSession() {
+  if (S.currentMode === 'random') startRandom();
+  else if (S.drill === 'ladder') startLadder();
+  else if (S.drill === 'speedzone') startSpeedZone();
+  else if (S.drill === 'gate') startGate();
+  else if (S.drill === 'target21') startTarget21();
+}
+
+// ═══════════════════════════════════════════
+// RANDOM SESSION
+// ═══════════════════════════════════════════
+let rounds = [];
+
+function startRandom() {
+  S.totalPutts = S.mode === 'putts' ? S.amount : Math.round((S.amount * 60) / 30);
+  S.totalRounds = Math.ceil(S.totalPutts / 3);
+  S.roundIdx = 0; S.puttLog = []; tipIdx = 0;
+  rounds = [];
+  for (let i = 0; i < S.totalRounds; i++) rounds.push(genRound(3));
+  showCard('rSession');
+  buildProgress('progressBar', S.totalRounds);
+  renderRound();
+  if (S.mode === 'time') {
+    document.getElementById('timerRow').style.display = 'flex';
+    S.timerSec = S.amount * 60; renderTimer();
+    S.timerInterval = setInterval(() => {
+      S.timerSec--; renderTimer();
+      if (S.timerSec <= 0) { clearInterval(S.timerInterval); finishRandom(); }
+    }, 1000);
+  } else document.getElementById('timerRow').style.display = 'none';
+}
+
+function randomFt() { return S.minFt + Math.floor(Math.random() * (S.maxFt - S.minFt + 1)); }
+
+function genRound(n) {
+  const fts = [];
+  for (let i = 0; i < n; i++) {
+    let ft, a = 0;
+    do { ft = randomFt(); a++; } while (fts.length && ft === fts[fts.length-1] && a < 20);
+    fts.push(ft);
+  }
+  return fts;
+}
+
+function renderRound() {
+  const fts = rounds[S.roundIdx];
+  document.getElementById('roundLabel').textContent = `Round ${S.roundIdx+1} of ${S.totalRounds}`;
+  document.getElementById('puttsLeftChip').textContent = `${Math.max(0, S.totalPutts - S.roundIdx*3)} left`;
+  document.getElementById('nextBtn').textContent = S.roundIdx+1 >= S.totalRounds ? 'Finish Session' : 'Next 3 Putts';
+  updateProgressBar('progressBar', S.totalRounds, S.roundIdx);
+  const list = document.getElementById('puttList'); list.innerHTML = '';
+  fts.forEach((ft, i) => {
+    const div = document.createElement('div');
+    div.className = 'putt-card'; div.id = `pc-${i}`;
+    div.onclick = () => {
+      const done = div.classList.toggle('done');
+      if (done) S.puttLog.push(ft);
+      else { const idx = S.puttLog.lastIndexOf(ft); if (idx !== -1) S.puttLog.splice(idx, 1); }
+    };
+    div.innerHTML = `<div class="putt-check"><span class="tick">✓</span></div>
+      <div class="putt-info"><div class="putt-type">Straight Putt</div><div class="putt-tip">${nextTip()}</div></div>
+      <div class="putt-distance"><div class="putt-ft">${ft}</div><div class="putt-ft-label">FEET</div></div>`;
+    list.appendChild(div);
+  });
+}
+
+function nextRound() {
+  S.roundIdx++;
+  if (S.roundIdx >= S.totalRounds) { finishRandom(); return; }
+  renderRound();
+}
+
+function finishRandom() {
+  clearInterval(S.timerInterval);
+  const putts = S.roundIdx * 3;
+  const mins = S.mode === 'time' ? Math.round((S.amount*60-S.timerSec)/60) : Math.round(putts*30/60);
+  document.getElementById('rSumSub').textContent = `${S.puttLog.length} putts across ${S.roundIdx} rounds.`;
+  document.getElementById('rSumStats').innerHTML = `
+    <div class="stat-box"><div class="stat-num">${S.roundIdx}</div><div class="stat-lbl">Rounds</div></div>
+    <div class="stat-box"><div class="stat-num">${putts}</div><div class="stat-lbl">Putts</div></div>
+    <div class="stat-box"><div class="stat-num">${mins}m</div><div class="stat-lbl">Time</div></div>`;
+  // Distance breakdown
+  const counts = {}; S.puttLog.forEach(ft => counts[ft] = (counts[ft]||0)+1);
+  const max = Math.max(...Object.values(counts), 1);
+  const sorted = Object.entries(counts).sort((a,b) => +a[0]-+b[0]);
+  let h = '<div class="dist-summary-title">Distances Practiced</div><div class="dist-bar-list">';
+  sorted.forEach(([ft,cnt]) => {
+    h += `<div class="dist-bar-row"><div class="dist-bar-lbl">${ft} ft</div><div class="dist-bar-track"><div class="dist-bar-fill" style="width:${Math.round(cnt/max*100)}%"></div></div><div class="dist-bar-count">${cnt}</div></div>`;
+  });
+  h += '</div>';
+  document.getElementById('rSumDist').innerHTML = h;
+  showCard('rSummary');
+}
+
+function renderTimer() {
+  const m = Math.floor(S.timerSec/60), s = S.timerSec%60;
+  const el = document.getElementById('timerVal');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('urgent', S.timerSec <= 60);
+}
+
+// ═══════════════════════════════════════════
+// PROGRESS HELPERS
+// ═══════════════════════════════════════════
+function buildProgress(id, total) {
+  const bar = document.getElementById(id); bar.innerHTML = '';
+  for (let i = 0; i < total; i++) {
+    const seg = document.createElement('div');
+    seg.className = 'prog-seg'; seg.dataset.idx = i; bar.appendChild(seg);
+  }
+}
+
+function updateProgressBar(id, total, current) {
+  const bar = document.getElementById(id);
+  bar.querySelectorAll('.prog-seg').forEach((seg, i) => {
+    seg.className = 'prog-seg' + (i < current ? ' done' : i === current ? ' current' : '');
+  });
+}
+
+// ═══════════════════════════════════════════
+// LADDER DRILL
+// ═══════════════════════════════════════════
+let ladder = { distances: [], currentIdx: 0, attempts: 0, restarts: 0, totalMade: 0 };
+
+function startLadder() {
+  // Build ladder based on mat size
+  if (S.maxFt >= 13) ladder.distances = [2,4,6,8,10,12];
+  else if (S.maxFt >= 10) ladder.distances = [2,4,6,8];
+  else if (S.maxFt >= 7) ladder.distances = [3,5,7];
+  else ladder.distances = [3,5];
+  ladder.currentIdx = 0; ladder.attempts = 0; ladder.restarts = 0; ladder.totalMade = 0;
+  showCard('ladderSession');
+  renderLadder();
+}
+
+function renderLadder() {
+  document.getElementById('ladderAttemptLabel').textContent = `Attempt ${ladder.attempts + 1}`;
+  document.getElementById('ladderMadeChip').textContent = `${ladder.totalMade} made`;
+  document.getElementById('ladderRestartChip').textContent = `${ladder.restarts} restart${ladder.restarts !== 1 ? 's' : ''}`;
+  const vis = document.getElementById('ladderVisual'); vis.innerHTML = '';
+  ladder.distances.forEach((ft, i) => {
+    const cls = i < ladder.currentIdx ? 'made' : i === ladder.currentIdx ? 'current' : '';
+    vis.innerHTML += `<div class="ladder-rung ${cls}">
+      <div class="ladder-rung-num">${i+1}</div>
+      <div class="ladder-rung-info">
+        <div class="ladder-rung-dist">${ft} ft</div>
+        <div class="ladder-rung-status">${i < ladder.currentIdx ? 'Made ✓' : i === ladder.currentIdx ? 'Putt now' : ''}</div>
+      </div></div>`;
+  });
+}
+
+function ladderResult(result) {
+  ladder.attempts++;
+  if (result === 'made') {
+    ladder.totalMade++;
+    ladder.currentIdx++;
+    if (ladder.currentIdx >= ladder.distances.length) {
+      // Completed the ladder!
+      showDrillSummary('🪜', 'Ladder Complete!',
+        `Climbed all ${ladder.distances.length} rungs in ${ladder.attempts} attempts.`,
+        [
+          { num: ladder.attempts, lbl: 'Attempts' },
+          { num: ladder.restarts, lbl: 'Restarts' },
+          { num: Math.round(ladder.totalMade/ladder.attempts*100)+'%', lbl: 'Make Rate' },
+        ]);
+      return;
+    }
+  } else {
+    ladder.restarts++;
+    ladder.currentIdx = 0; // restart
+  }
+  renderLadder();
+}
+
+// ═══════════════════════════════════════════
+// SPEED ZONE
+// ═══════════════════════════════════════════
+let sz = { distances: [], distIdx: 0, puttIdx: 0, zoneCount: 0, totalPutts: 0, results: {} };
+
+function startSpeedZone() {
+  if (S.maxFt >= 13) sz.distances = [3,5,7,9,11];
+  else if (S.maxFt >= 10) sz.distances = [3,5,7,9];
+  else sz.distances = [3,5,7];
+  sz.distIdx = 0; sz.puttIdx = 0; sz.zoneCount = 0; sz.totalPutts = 0; sz.results = {};
+  sz.distances.forEach(d => sz.results[d] = { zone: 0, short: 0, long: 0 });
+  showCard('szSession');
+  // Show setup reminder
+  const info = document.createElement('div');
+  info.className = 'info-box';
+  info.innerHTML = '<strong>Setup:</strong> Place your chipping mat behind the hole with the wooden backstop at the end — about 3 ft behind the hole. Every putt must go past the hole but stop before hitting the backstop.';
+  const session = document.getElementById('szSession');
+  if (!session.querySelector('.info-box')) session.insertBefore(info, session.querySelector('.score-display'));
+  buildProgress('szProgress', sz.distances.length * 10);
+  renderSpeedZone();
+}
+
+function renderSpeedZone() {
+  const d = sz.distances[sz.distIdx];
+  document.getElementById('szDistLabel').textContent = `Distance: ${d} ft`;
+  document.getElementById('szPuttChip').textContent = `Putt ${sz.puttIdx+1} of 10`;
+  document.getElementById('szScore').textContent = sz.zoneCount;
+  document.getElementById('szScoreSub').textContent = `out of ${sz.totalPutts} putts`;
+  updateProgressBar('szProgress', sz.distances.length * 10, sz.distIdx * 10 + sz.puttIdx);
+}
+
+function szResult(result) {
+  const d = sz.distances[sz.distIdx];
+  sz.results[d][result]++;
+  if (result === 'zone') sz.zoneCount++;
+  sz.totalPutts++;
+  sz.puttIdx++;
+  if (sz.puttIdx >= 10) {
+    sz.distIdx++; sz.puttIdx = 0;
+    if (sz.distIdx >= sz.distances.length) {
+      showDrillSummary('🎯', 'Speed Zone Complete!',
+        `${sz.zoneCount} out of ${sz.totalPutts} in the zone (${Math.round(sz.zoneCount/sz.totalPutts*100)}%)`,
+        [
+          { num: sz.zoneCount, lbl: 'In Zone' },
+          { num: sz.totalPutts - sz.zoneCount, lbl: 'Missed' },
+          { num: Math.round(sz.zoneCount/sz.totalPutts*100)+'%', lbl: 'Accuracy' },
+        ], sz.distances.map(d => ({ label: d+' ft', value: sz.results[d].zone, total: 10 })));
+      return;
+    }
+  }
+  renderSpeedZone();
+}
+
+// ═══════════════════════════════════════════
+// GATE DRILL
+// ═══════════════════════════════════════════
+let gate = { distances: [], distIdx: 0, puttIdx: 0, throughCount: 0, totalPutts: 0, results: {} };
+
+function startGate() {
+  gate.distances = [3,5,7].filter(d => d <= S.maxFt);
+  if (gate.distances.length === 0) gate.distances = [3,5];
+  gate.distIdx = 0; gate.puttIdx = 0; gate.throughCount = 0; gate.totalPutts = 0; gate.results = {};
+  gate.distances.forEach(d => gate.results[d] = { through: 0, hit: 0 });
+  showCard('gateSession');
+  const info = document.createElement('div');
+  info.className = 'info-box';
+  info.innerHTML = '<strong>Setup:</strong> Place 2 tees just wider than your putter head, about 6 inches in front of the ball. Roll the ball cleanly through the gate without touching either tee.';
+  const session = document.getElementById('gateSession');
+  if (!session.querySelector('.info-box')) session.insertBefore(info, session.querySelector('.score-display'));
+  buildProgress('gateProgress', gate.distances.length * 10);
+  renderGate();
+}
+
+function renderGate() {
+  const d = gate.distances[gate.distIdx];
+  document.getElementById('gateDistLabel').textContent = `Distance: ${d} ft`;
+  document.getElementById('gatePuttChip').textContent = `Putt ${gate.puttIdx+1} of 10`;
+  document.getElementById('gateScore').textContent = gate.throughCount;
+  document.getElementById('gateScoreSub').textContent = `out of ${gate.totalPutts} putts`;
+  updateProgressBar('gateProgress', gate.distances.length * 10, gate.distIdx * 10 + gate.puttIdx);
+}
+
+function gateResult(result) {
+  const d = gate.distances[gate.distIdx];
+  gate.results[d][result]++;
+  if (result === 'through') gate.throughCount++;
+  gate.totalPutts++;
+  gate.puttIdx++;
+  if (gate.puttIdx >= 10) {
+    gate.distIdx++; gate.puttIdx = 0;
+    if (gate.distIdx >= gate.distances.length) {
+      showDrillSummary('⛳', 'Gate Drill Complete!',
+        `${gate.throughCount} out of ${gate.totalPutts} through the gate (${Math.round(gate.throughCount/gate.totalPutts*100)}%)`,
+        [
+          { num: gate.throughCount, lbl: 'Through' },
+          { num: gate.totalPutts - gate.throughCount, lbl: 'Hit Tee' },
+          { num: Math.round(gate.throughCount/gate.totalPutts*100)+'%', lbl: 'Accuracy' },
+        ], gate.distances.map(d => ({ label: d+' ft', value: gate.results[d].through, total: 10 })));
+      return;
+    }
+  }
+  renderGate();
+}
+
+// ═══════════════════════════════════════════
+// STREAK CHALLENGE
+// ═══════════════════════════════════════════
+let streak = { target: 0, dist: 0, made: 0, attempts: 0 };
+
+function startStreak() {
+  // Need mat setup first
+  S.currentMode = 'streak';
+  S.drill = 'streak';
+  S.drillBackCard = 'streakSetup';
+  resetMatUI();
+  document.getElementById('r2eyebrow').textContent = 'Streak Challenge';
+  showCard('r2');
+  // Override launch to actually start streak after mat
+  S._streakPending = true;
+}
+
+// Override launchSession for streak
+const _origLaunch = launchSession;
+function launchSession() {
+  if (S._streakPending) {
+    S._streakPending = false;
+    actuallyStartStreak();
+    return;
+  }
+  if (S.currentMode === 'random') startRandom();
+  else if (S.drill === 'ladder') startLadder();
+  else if (S.drill === 'speedzone') startSpeedZone();
+  else if (S.drill === 'gate') startGate();
+  else if (S.drill === 'target21') startTarget21();
+}
+
+function actuallyStartStreak() {
+  streak.target = S.streakTarget;
+  streak.dist = S.streakDist;
+  streak.made = 0; streak.attempts = 0;
+  // Build distance pills after mat select
+  showCard('streakSession');
+  buildProgress('streakProgress', streak.target);
+  renderStreak();
+}
+
+// Build streak dist pills when streak setup shows
+function buildStreakDistPills() {
+  const container = document.getElementById('streakDistPills');
+  container.innerHTML = '';
+  [3,4,5,6,7,8,9,10].forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'pill';
+    btn.textContent = d + ' ft';
+    btn.onclick = function() { pick('streakDist', d, this); };
+    container.appendChild(btn);
+  });
+}
+buildStreakDistPills();
+
+function renderStreak() {
+  document.getElementById('streakDistLabel').textContent = `${streak.dist} ft putts`;
+  document.getElementById('streakAttemptChip').textContent = `Attempt ${streak.attempts + 1}`;
+  document.getElementById('streakMade').textContent = streak.made;
+  document.getElementById('streakTargetLabel').textContent = `of ${streak.target} makes`;
+  document.getElementById('streakAttemptsSub').textContent = `${streak.attempts} attempts total`;
+  updateProgressBar('streakProgress', streak.target, streak.made);
+}
+
+function streakResult(result) {
+  streak.attempts++;
+  if (result === 'made') {
+    streak.made++;
+    if (streak.made >= streak.target) {
+      showDrillSummary('🔥', 'Streak Complete!',
+        `${streak.target} makes from ${streak.dist} ft in ${streak.attempts} attempts!`,
+        [
+          { num: streak.made, lbl: 'Makes' },
+          { num: streak.attempts, lbl: 'Attempts' },
+          { num: Math.round(streak.made/streak.attempts*100)+'%', lbl: 'Make Rate' },
+        ]);
+      return;
+    }
+  }
+  renderStreak();
+}
+
+// ═══════════════════════════════════════════
+// TARGET 21
+// ═══════════════════════════════════════════
+let t21 = { score: 0, putts: 0, makes: 0, currentDist: 0 };
+
+function startTarget21() {
+  t21.score = 0; t21.putts = 0; t21.makes = 0;
+  t21.currentDist = randomFt();
+  showCard('t21Session');
+  renderTarget21();
+}
+
+function renderTarget21() {
+  document.getElementById('t21RoundLabel').textContent = `Putt ${t21.putts + 1}`;
+  document.getElementById('t21DistChip').textContent = `${t21.currentDist} ft`;
+  document.getElementById('t21Score').textContent = t21.score;
+}
+
+function t21Result(result) {
+  t21.putts++;
+  if (result === 'made') { t21.score++; t21.makes++; }
+  if (t21.score >= 21) {
+    showDrillSummary('🏆', 'You Hit 21!',
+      `Reached 21 points in ${t21.putts} putts.`,
+      [
+        { num: t21.makes, lbl: 'Makes' },
+        { num: t21.putts, lbl: 'Total Putts' },
+        { num: Math.round(t21.makes/t21.putts*100)+'%', lbl: 'Make Rate' },
+      ]);
+    return;
+  }
+  t21.currentDist = randomFt();
+  renderTarget21();
+}
+
+// ═══════════════════════════════════════════
+// DRILL SUMMARY
+// ═══════════════════════════════════════════
+function showDrillSummary(emoji, title, sub, stats, distData) {
+  document.getElementById('dsEmoji').textContent = emoji;
+  document.getElementById('dsTitle').textContent = title;
+  document.getElementById('dsSub').textContent = sub;
+  let h = '';
+  stats.forEach(s => h += `<div class="stat-box"><div class="stat-num">${s.num}</div><div class="stat-lbl">${s.lbl}</div></div>`);
+  document.getElementById('dsStats').innerHTML = h;
+  const distEl = document.getElementById('dsDist');
+  if (distData && distData.length) {
+    distEl.style.display = 'block';
+    let dh = '<div class="dist-summary-title">By Distance</div><div class="dist-bar-list">';
+    distData.forEach(d => {
+      const pct = d.total > 0 ? Math.round(d.value / d.total * 100) : 0;
+      dh += `<div class="dist-bar-row"><div class="dist-bar-lbl">${d.label}</div><div class="dist-bar-track"><div class="dist-bar-fill" style="width:${pct}%"></div></div><div class="dist-bar-count">${d.value}/${d.total}</div></div>`;
+    });
+    dh += '</div>';
+    distEl.innerHTML = dh;
+  } else {
+    distEl.style.display = 'none';
+  }
+  showCard('drillSummary');
+}
+
+function finishDrill() {
+  // Quick exit — show summary with whatever we have
+  if (S.drill === 'ladder') {
+    showDrillSummary('🪜', 'Ladder Drill',
+      `Made ${ladder.totalMade} putts in ${ladder.attempts} attempts.`,
+      [
+        { num: ladder.attempts, lbl: 'Attempts' },
+        { num: ladder.restarts, lbl: 'Restarts' },
+        { num: ladder.totalMade, lbl: 'Makes' },
+      ]);
+  } else if (S.drill === 'speedzone') {
+    showDrillSummary('🎯', 'Speed Zone',
+      `${sz.zoneCount} out of ${sz.totalPutts} in the zone.`,
+      [
+        { num: sz.zoneCount, lbl: 'In Zone' },
+        { num: sz.totalPutts, lbl: 'Total' },
+        { num: sz.totalPutts ? Math.round(sz.zoneCount/sz.totalPutts*100)+'%' : '0%', lbl: 'Accuracy' },
+      ]);
+  } else if (S.drill === 'gate') {
+    showDrillSummary('⛳', 'Gate Drill',
+      `${gate.throughCount} out of ${gate.totalPutts} through the gate.`,
+      [
+        { num: gate.throughCount, lbl: 'Through' },
+        { num: gate.totalPutts, lbl: 'Total' },
+        { num: gate.totalPutts ? Math.round(gate.throughCount/gate.totalPutts*100)+'%' : '0%', lbl: 'Accuracy' },
+      ]);
+  } else if (S.drill === 'streak') {
+    showDrillSummary('🔥', 'Streak Challenge',
+      `Made ${streak.made} out of ${streak.attempts} from ${streak.dist} ft.`,
+      [
+        { num: streak.made, lbl: 'Makes' },
+        { num: streak.attempts, lbl: 'Attempts' },
+        { num: streak.attempts ? Math.round(streak.made/streak.attempts*100)+'%' : '0%', lbl: 'Make Rate' },
+      ]);
+  } else if (S.drill === 'target21') {
+    showDrillSummary('🏆', 'Target 21',
+      `Scored ${t21.score} points in ${t21.putts} putts.`,
+      [
+        { num: t21.score, lbl: 'Points' },
+        { num: t21.putts, lbl: 'Putts' },
+        { num: t21.putts ? Math.round(t21.makes/t21.putts*100)+'%' : '0%', lbl: 'Make Rate' },
+      ]);
+  } else {
+    showCard('home');
+  }
+}
+</script>
+</body>
+</html>
